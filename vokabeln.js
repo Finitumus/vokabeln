@@ -582,6 +582,9 @@ window.VOKABELN_DATA = {
       "note": "Женская форма: die Studentin, мн. ч. die Studentinnen.",
       "cat": "bildung",
       "status": "red"
-    }
+    },
+    { "id": 46, "de": "Es schneite. / Es hat geschneit.", "art": "", "ru": "Шёл снег.", "pos": "прочее", "plural": "", "example": "Es hat die ganze Nacht geschneit.", "note": "Es schneite — претерит (литературный стиль, повествование). Es hat geschneit — перфект (разговорный, особенно на юге Германии). Глагол schneien — безличный (только с es).", "cat": "phrasen", "status": "red" },
+    { "id": 47, "de": "Schnee", "art": "der", "ru": "снег", "pos": "сущ.", "plural": "— (без мн. ч.)", "example": "Der Schnee fällt in dichten weißen Flocken.", "note": "der Schnee — только единственное число (Singularwort) [citation:1][citation:7]. Также: Eischnee — взбитый белок (кулин.). Глагол: schneien (es schneit).", "cat": "sonstiges", "status": "red" },
+    { "id": 48, "de": "Schneefall", "art": "der", "ru": "снегопад", "pos": "сущ.", "plural": "die Schneefälle", "example": "Starker Schneefall hat den Verkehr behindert.", "note": "der Schneefall = выпадение снега как процесс/явление [citation:2][citation:11]. Мн. ч. Schneefälle — для отдельных случаев (wiederholte Schneefälle). Частые сочетания: starker Schneefall, andauernder Schneefall [citation:2].", "cat": "sonstiges", "status": "red" }    
   ]
 };
