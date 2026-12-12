@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мой словарь немецкого</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232e6da4'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --card: #ffffff;
+    --text: #222;
+    --muted: #666;
+    --border: #ddd;
+    --accent: #2e6da4;
+    --green: #2e7d32;
+    --yellow: #b8860b;
+    --red: #c62828;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  h1 { margin: 0 0 8px; font-size: 20px; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .toolbar input[type="search"] {
+    flex: 1 1 220px;
+    min-width: 180px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .toolbar select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+  }
+  button {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  button:hover { background: #f0f0f0; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { background: #245a86; }
+  button.small { padding: 3px 7px; font-size: 13px; }
+  button.danger { color: var(--red); border-color: #e0b4b4; }
+  button.danger:hover { background: #fdecea; }
+  main { padding: 20px; max-width: 1200px; margin: 0 auto; }
+  .layout { display: flex; gap: 20px; align-items: flex-start; }
+  .sidebar {
+    flex: 0 0 240px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .sidebar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .sidebar h2 { font-size: 14px; margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .cat-list { list-style: none; margin: 0; padding: 0; }
+  .cat-list li {
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cat-list li:hover { background: #f0f0f0; }
+  .cat-list li.active { background: var(--accent); color: #fff; }
+  .cat-list .cat-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cat-list .count { color: var(--muted); font-size: 12px; flex: 0 0 auto; }
+  .cat-list li.active .count { color: #dbe8f3; }
+  .cat-list .cat-actions { display: none; gap: 2px; flex: 0 0 auto; }
+  .cat-list li:hover .cat-actions { display: flex; }
+  .cat-list li.active .cat-actions { display: flex; }
+  .cat-list .cat-actions button {
+    padding: 0 4px;
+    font-size: 12px;
+    line-height: 1.4;
+    background: transparent;
+    border: none;
+    color: inherit;
+  }
+  .cat-list .cat-actions button:hover { background: rgba(0,0,0,.08); border-radius: 4px; }
+  .cat-list li.active .cat-actions button:hover { background: rgba(255,255,255,.2); }
+  .content { flex: 1; min-width: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f0f0ee; font-size: 13px; position: sticky; top: 84px; z-index: 5; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafafa; }
+  .status { font-size: 16px; cursor: pointer; user-select: none; }
+  .status.green { color: var(--green); }
+  .status.yellow { color: var(--yellow); }
+  .status.red { color: var(--red); }
+  .de { font-weight: 600; }
+  .muted { color: var(--muted); }
+  .empty { padding: 40px; text-align: center; color: var(--muted); }
+  .footer-actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .banner {
+    background: #fff8e1;
+    border: 1px solid #f0d58a;
+    color: #7a5c00;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    display: none;
+  }
+  .banner.show { display: block; }
+  dialog {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 520px;
+    width: 92%;
+  }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog h2 { margin-top: 0; font-size: 18px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-grid label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
+  .form-grid label.full { grid-column: 1 / -1; }
+  .form-grid input, .form-grid select, .form-grid textarea {
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  @media (max-width: 760px) {
+    .layout { flex-direction: column; }
+    .sidebar { flex: 1 1 auto; width: 100%; }
+    th { top: 132px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Мой словарь немецкого</h1>
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Поиск по немецкому, переводу, примеру…">
+    <select id="statusFilter">
+      <option value="">Все статусы</option>
+      <option value="green">🟢 Знаю</option>
+      <option value="yellow">🟡 Учу</option>
+      <option value="red">🔴 Новое</option>
+    </select>
+    <button class="primary" id="addBtn">+ Добавить слово</button>
+    <button id="randomBtn">🎲 Случайное слово</button>
+  </div>
+</header>
+
+<main>
+  <div class="banner" id="loadBanner"></div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <h2>Категории</h2>
+        <button class="small" id="addCatBtn" title="Добавить категорию">+</button>
+      </div>
+      <ul class="cat-list" id="catList"></ul>
+      <div class="footer-actions">
+        <button id="exportJson">⬇️ Скачать JSON</button>
+        <button id="exportJs">⬇️ Скачать как JS</button>
+        <button id="importJson">⬆️ Загрузить JSON</button>
+        <button id="exportMd">⬇️ Скачать Markdown</button>
+      </div>
+      <div class="hint">Данные автосохраняются в этом браузере. «Скачать как JS» обновляет файл <code>vokabeln.js</code> — замени им старый, чтобы данные подхватывались при старте.</div>
+    </aside>
+
+    <section class="content">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px">Статус</th>
+            <th>Немецкое</th>
+            <th>Артикль</th>
+            <th>Перевод</th>
+            <th>Часть речи</th>
+            <th>Мн. число</th>
+            <th>Пример</th>
+            <th style="width:40px"></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty" id="emptyMsg" style="display:none">Ничего не найдено.</div>
+    </section>
+  </div>
+</main>
+
+<!-- Диалог слова -->
+<dialog id="wordDialog">
+  <h2 id="dialogTitle">Добавить слово</h2>
+  <div class="form-grid">
+    <label>Немецкое слово *<input id="f_de" required></label>
+    <label>Артикль
+      <select id="f_art">
+        <option value="">—</option>
+        <option value="der">der</option>
+        <option value="die">die</option>
+        <option value="das">das</option>
+      </select>
+    </label>
+    <label>Перевод *<input id="f_ru" required></label>
+    <label>Часть речи
+      <select id="f_pos">
+        <option value="">—</option>
+        <option>сущ.</option>
+        <option>глагол</option>
+        <option>прилаг.</option>
+        <option>нареч.</option>
+        <option>числ.</option>
+        <option>предлог</option>
+        <option>местоим.</option>
+        <option>прочее</option>
+      </select>
+    </label>
+    <label>Мн. число<input id="f_plural"></label>
+    <label>Категория
+      <select id="f_cat"></select>
+    </label>
+    <label class="full">Пример<input id="f_example"></label>
+    <label class="full">Заметка<input id="f_note"></label>
+    <label>Статус
+      <select id="f_status">
+        <option value="red">🔴 Новое</option>
+        <option value="yellow">🟡 Учу</option>
+        <option value="green">🟢 Знаю</option>
+      </select>
+    </label>
+  </div>
+  <div class="dialog-actions">
+    <button id="cancelDialog">Отмена</button>
+    <button class="primary" id="saveDialog">Сохранить</button>
+  </div>
+</dialog>
+
+<!-- Диалог категории -->
+<dialog id="catDialog">
+  <h2 id="catDialogTitle">Новая категория</h2>
+  <div class="form-grid">
+    <label class="full">Название<input id="c_name" placeholder="Например: 🐾 Животные"></label>
+  </div>
+  <div class="dialog-actions">
+    <button id="cancelCat">Отмена</button>
+    <button class="primary" id="saveCat">Сохранить</button>
+  </div>
+</dialog>
+
+<!-- Подтверждение удаления категории -->
+<dialog id="deleteCatDialog">
+  <h2>Удалить категорию?</h2>
+  <p id="deleteCatText"></p>
+  <div class="dialog-actions">
+    <button id="cancelDeleteCat">Отмена</button>
+    <button class="danger" id="confirmDeleteCat">Удалить</button>
+  </div>
+</dialog>
+
+<dialog id="confirmDialog">
+  <h2>Загрузка словаря</h2>
+  <p id="confirmText"></p>
+  <div class="dialog-actions">
+    <button id="cancelImport">Отмена</button>
+    <button id="replaceImport">Заменить всё</button>
+    <button class="primary" id="mergeImport">Добавить к текущим</button>
+  </div>
+</dialog>
+
+<dialog id="randomDialog">
+  <h2>🎲 Случайное слово</h2>
+  <div id="randomContent"></div>
+  <div class="dialog-actions">
+    <button class="primary" id="closeRandom">Закрыть</button>
+  </div>
+</dialog>
+
+<input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+
+<!-- Данные словаря: подключаются ДО основного скрипта -->
+<script src="vokabeln.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "vokabeln_de_v1";
+
+  var state = { categories: [], words: [], exportedAt: "" };
+  var editingId = null;
+  var editingCatId = null;
+  var deletingCatId = null;
+  var pendingImport = null;
+  var activeCat = "all";
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  // ---------- Загрузка ----------
+  function loadFromLocalStorage() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed.categories || !parsed.words) return null;
+      return parsed;
+    } catch (e) { return null; }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function showBanner(text, type) {
+    var b = document.getElementById("loadBanner");
+    b.textContent = text;
+    b.className = "banner show";
+    if (type === "ok") {
+      b.style.background = "#e8f5e9"; b.style.borderColor = "#a5d6a7"; b.style.color = "#1b5e20";
+    } else if (type === "err") {
+      b.style.background = "#fdecea"; b.style.borderColor = "#f5c6cb"; b.style.color = "#8a1c1c";
+    } else {
+      b.style.background = "#fff8e1"; b.style.borderColor = "#f0d58a"; b.style.color = "#7a5c00";
+    }
+    clearTimeout(showBanner._t);
+    showBanner._t = setTimeout(function () { b.className = "banner"; }, 7000);
+  }
+
+  function normalize(data) {
+    if (!data || !Array.isArray(data.words)) return null;
+    if (!Array.isArray(data.categories)) data.categories = [];
+    if (!data.exportedAt) data.exportedAt = "";
+    return data;
+  }
+
+  function init() {
+    var fromFile = normalize(window.VOKABELN_DATA);
+    var fromLocal = loadFromLocalStorage();
+
+    if (fromFile && fromLocal) {
+      var fileAt = fromFile.exportedAt || "";
+      var localAt = fromLocal.exportedAt || "";
+      if (localAt && localAt > fileAt) {
+        state = fromLocal;
+        showBanner("Загружено из localStorage (свежее, чем vokabeln.js). Слов: " + state.words.length + ".", "ok");
+      } else {
+        state = fromFile;
+        saveState();
+        showBanner("Загружено из vokabeln.js. Слов: " + state.words.length + ".", "ok");
+      }
+    } else if (fromFile) {
+      state = fromFile;
+      saveState();
+      showBanner("Загружено из vokabeln.js. Слов: " + state.words.length + ".", "ok");
+    } else if (fromLocal) {
+      state = fromLocal;
+      showBanner("vokabeln.js не найден или пуст — загружено из localStorage. Слов: " + state.words.length + ".", "warn");
+    } else {
+      state = { categories: [], words: [], exportedAt: "" };
+      showBanner("Данные не найдены. Загрузи JSON кнопкой «⬆️ Загрузить JSON» или создай vokabeln.js.", "err");
+    }
+
+    renderCategories();
+    renderTable();
+  }
+
+  // ---------- Утилиты ----------
+  function nextId() {
+    var max = 0;
+    state.words.forEach(function (w) { if (w.id > max) max = w.id; });
+    return max + 1;
+  }
+
+  function makeCatId() {
+    var base = "cat_" + Date.now().toString(36);
+    var id = base, i = 1;
+    while (state.categories.some(function (c) { return c.id === id; })) {
+      id = base + "_" + i++;
+    }
+    return id;
+  }
+
+  function catName(id) {
+    var c = state.categories.find(function (x) { return x.id === id; });
+    return c ? c.name : id;
+  }
+
+  function statusDot(s) {
+    if (s === "green") return "🟢";
+    if (s === "yellow") return "🟡";
+    return "🔴";
+  }
+
+  function statusClass(s) {
+    if (s === "green") return "green";
+    if (s === "yellow") return "yellow";
+    return "red";
+  }
+
+  function cycleStatus(s) {
+    if (s === "red") return "yellow";
+    if (s === "yellow") return "green";
+    return "red";
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  // ---------- Категории ----------
+  function renderCategories() {
+    var ul = document.getElementById("catList");
+    ul.innerHTML = "";
+
+    var allLi = document.createElement("li");
+    if (activeCat === "all") allLi.classList.add("active");
+    var allName = document.createElement("span");
+    allName.className = "cat-name";
+    allName.textContent = "Все слова";
+    var allCount = document.createElement("span");
+    allCount.className = "count";
+    allCount.textContent = state.words.length;
+    allLi.appendChild(allName);
+    allLi.appendChild(allCount);
+    allLi.onclick = function () { activeCat = "all"; renderCategories(); renderTable(); };
+    ul.appendChild(allLi);
+
+    state.categories.forEach(function (c) {
+      var n = state.words.filter(function (w) { return w.cat === c.id; }).length;
+      var li = document.createElement("li");
+      if (activeCat === c.id) li.classList.add("active");
+
+      var nameSpan = document.createElement("span");
+      nameSpan.className = "cat-name";
+      nameSpan.textContent = c.name;
+      nameSpan.title = c.name;
+
+      var countSpan = document.createElement("span");
+      countSpan.className = "count";
+      countSpan.textContent = n;
+
+      var actions = document.createElement("span");
+      actions.className = "cat-actions";
+
+      var editBtn = document.createElement("button");
+      editBtn.textContent = "✏️";
+      editBtn.title = "Переименовать";
+      editBtn.onclick = function (e) { e.stopPropagation(); openCatDialog(c.id); };
+
+      var delBtn = document.createElement("button");
+      delBtn.textContent = "🗑️";
+      delBtn.title = "Удалить категорию";
+      delBtn.onclick = function (e) { e.stopPropagation(); askDeleteCat(c.id); };
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+
+      li.appendChild(nameSpan);
+      li.appendChild(countSpan);
+      li.appendChild(actions);
+      li.onclick = function () { activeCat = c.id; renderCategories(); renderTable(); };
+      ul.appendChild(li);
+    });
+  }
+
+  function openCatDialog(id) {
+    editingCatId = id || null;
+    var c = id ? state.categories.find(function (x) { return x.id === id; }) : null;
+    document.getElementById("catDialogTitle").textContent = id ? "Переименовать категорию" : "Новая категория";
+    document.getElementById("c_name").value = c ? c.name : "";
+    document.getElementById("catDialog").showModal();
+    setTimeout(function () { document.getElementById("c_name").focus(); }, 30);
+  }
+
+  function saveCatDialog() {
+    var name = document.getElementById("c_name").value.trim();
+    if (!name) { alert("Введи название категории."); return; }
+    if (editingCatId) {
+      var c = state.categories.find(function (x) { return x.id === editingCatId; });
+      if (c) c.name = name;
+    } else {
+      state.categories.push({ id: makeCatId(), name: name });
+    }
+    saveState();
+    document.getElementById("catDialog").close();
+    renderCategories(); renderTable();
+  }
+
+  function askDeleteCat(id) {
+    deletingCatId = id;
+    var c = state.categories.find(function (x) { return x.id === id; });
+    if (!c) return;
+    var n = state.words.filter(function (w) { return w.cat === id; }).length;
+    var text = 'Категория «' + c.name + '»' + (n ? " содержит " + n + " слов(а)." : " пуста.");
+    if (n) {
+      var target = state.categories.find(function (x) { return x.id === "sonstiges"; });
+      if (!target) {
+        text += " Слова будут перенесены в категорию «Прочее», которая будет создана автоматически.";
+      } else {
+        text += " Слова будут перенесены в «" + target.name + "».";
+      }
+    }
+    document.getElementById("deleteCatText").textContent = text;
+    document.getElementById("deleteCatDialog").showModal();
+  }
+
+  function confirmDeleteCat() {
+    if (!deletingCatId) return;
+    var target = state.categories.find(function (x) { return x.id === "sonstiges"; });
+    if (!target) {
+      target = { id: "sonstiges", name: "📝 Прочее" };
+      state.categories.push(target);
+    }
+    state.words.forEach(function (w) {
+      if (w.cat === deletingCatId) w.cat = target.id;
+    });
+    state.categories = state.categories.filter(function (x) { return x.id !== deletingCatId; });
+    if (activeCat === deletingCatId) activeCat = "all";
+    deletingCatId = null;
+    saveState();
+    document.getElementById("deleteCatDialog").close();
+    renderCategories(); renderTable();
+  }
+
+  // ---------- Таблица ----------
+  function renderTable() {
+    var q = document.getElementById("search").value.trim().toLowerCase();
+    var sf = document.getElementById("statusFilter").value;
+    var tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+
+    var rows = state.words.filter(function (w) {
+      if (activeCat !== "all" && w.cat !== activeCat) return false;
+      if (sf && w.status !== sf) return false;
+      if (q) {
+        var hay = [w.de, w.ru, w.example, w.note, w.plural, w.art, w.pos].join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    document.getElementById("emptyMsg").style.display = rows.length ? "none" : "block";
+
+    rows.forEach(function (w) {
+      var tr = document.createElement("tr");
+
+      var tdStatus = document.createElement("td");
+      var span = document.createElement("span");
+      span.className = "status " + statusClass(w.status);
+      span.textContent = statusDot(w.status);
+      span.title = "Нажми, чтобы сменить статус";
+      span.onclick = function () {
+        w.status = cycleStatus(w.status);
+        saveState(); renderTable(); renderCategories();
+      };
+      tdStatus.appendChild(span);
+      tr.appendChild(tdStatus);
+
+      tr.appendChild(td(w.de, "de"));
+      tr.appendChild(td(w.art || "—", "muted"));
+      tr.appendChild(td(w.ru));
+      tr.appendChild(td(w.pos || "—", "muted"));
+      tr.appendChild(td(w.plural || "—", "muted"));
+
+      var tdEx = document.createElement("td");
+      tdEx.textContent = w.example || "";
+      if (w.note) {
+        var noteDiv = document.createElement("div");
+        noteDiv.className = "muted";
+        noteDiv.style.fontSize = "12px";
+        noteDiv.style.marginTop = "2px";
+        noteDiv.textContent = "📝 " + w.note;
+        tdEx.appendChild(noteDiv);
+      }
+      tr.appendChild(tdEx);
+
+      var tdActions = document.createElement("td");
+      var editBtn = document.createElement("button");
+      editBtn.textContent = "✏️";
+      editBtn.title = "Редактировать";
+      editBtn.style.padding = "2px 6px";
+      editBtn.onclick = function () { openDialog(w.id); };
+      var delBtn = document.createElement("button");
+      delBtn.textContent = "🗑️";
+      delBtn.title = "Удалить";
+      delBtn.style.padding = "2px 6px";
+      delBtn.onclick = function () {
+        if (confirm("Удалить слово «" + w.de + "»?")) {
+          state.words = state.words.filter(function (x) { return x.id !== w.id; });
+          saveState(); renderTable(); renderCategories();
+        }
+      };
+      tdActions.appendChild(editBtn);
+      tdActions.appendChild(delBtn);
+      tr.appendChild(tdActions);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function td(text, cls) {
+    var el = document.createElement("td");
+    el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  }
+
+  // ---------- Диалог слова ----------
+  function fillCatSelect() {
+    var sel = document.getElementById("f_cat");
+    sel.innerHTML = "";
+    state.categories.forEach(function (c) {
+      var o = document.createElement("option");
+      o.value = c.id;
+      o.textContent = c.name;
+      sel.appendChild(o);
+    });
+  }
+
+  function openDialog(id) {
+    editingId = id || null;
+    fillCatSelect();
+    document.getElementById("dialogTitle").textContent = id ? "Редактировать слово" : "Добавить слово";
+    var w = id ? state.words.find(function (x) { return x.id === id; }) : null;
+    document.getElementById("f_de").value = w ? w.de : "";
+    document.getElementById("f_art").value = w ? (w.art || "") : "";
+    document.getElementById("f_ru").value = w ? w.ru : "";
+    document.getElementById("f_pos").value = w ? (w.pos || "") : "";
+    document.getElementById("f_plural").value = w ? (w.plural || "") : "";
+    var fallbackCat = state.categories[0] ? state.categories[0].id : "";
+    document.getElementById("f_cat").value = w ? w.cat : (activeCat !== "all" ? activeCat : fallbackCat);
+    document.getElementById("f_example").value = w ? (w.example || "") : "";
+    document.getElementById("f_note").value = w ? (w.note || "") : "";
+    document.getElementById("f_status").value = w ? w.status : "red";
+    document.getElementById("wordDialog").showModal();
+  }
+
+  function saveDialog() {
+    var de = document.getElementById("f_de").value.trim();
+    var ru = document.getElementById("f_ru").value.trim();
+    if (!de || !ru) { alert("Заполни хотя бы немецкое слово и перевод."); return; }
+    var data = {
+      de: de,
+      art: document.getElementById("f_art").value,
+      ru: ru,
+      pos: document.getElementById("f_pos").value,
+      plural: document.getElementById("f_plural").value.trim(),
+      cat: document.getElementById("f_cat").value,
+      example: document.getElementById("f_example").value.trim(),
+      note: document.getElementById("f_note").value.trim(),
+      status: document.getElementById("f_status").value
+    };
+    if (editingId) {
+      var w = state.words.find(function (x) { return x.id === editingId; });
+      Object.assign(w, data);
+    } else {
+      data.id = nextId();
+      state.words.push(data);
+    }
+    saveState();
+    document.getElementById("wordDialog").close();
+    renderTable(); renderCategories();
+  }
+
+  // ---------- Экспорт ----------
+  function download(filename, content, mime) {
+    var blob = new Blob([content], { type: mime || "application/octet-stream" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function buildPayload() {
+    return {
+      app: "vokabeln-de",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      categories: state.categories,
+      words: state.words
+    };
+  }
+
+  function exportJson() {
+    download("vokabeln.json", JSON.stringify(buildPayload(), null, 2), "application/json");
+  }
+
+  function exportJs() {
+    var payload = buildPayload();
+    var content =
+      "// Файл данных словаря. Можно править вручную.\n" +
+      "// Приложение читает его через window.VOKABELN_DATA.\n" +
+      "window.VOKABELN_DATA = " + JSON.stringify(payload, null, 2) + ";\n";
+    download("vokabeln.js", content, "application/javascript");
+  }
+
+  function exportMd() {
+    var lines = [];
+    lines.push("# 📚 Мой словарь немецкого языка");
+    lines.push("");
+    lines.push("**Обновлено:** " + new Date().toLocaleString("ru-RU"));
+    lines.push("");
+    lines.push("## Условные обозначения");
+    lines.push("- 🟢 знаю хорошо");
+    lines.push("- 🟡 учу / узнаю");
+    lines.push("- 🔴 новое");
+    lines.push("");
+
+    state.categories.forEach(function (c) {
+      var words = state.words.filter(function (w) { return w.cat === c.id; });
+      if (!words.length) return;
+      lines.push("## " + c.name);
+      lines.push("");
+      lines.push("| Немецкое | Артикль | Перевод | Часть речи | Мн. число | Пример | Статус |");
+      lines.push("|----------|---------|---------|------------|-----------|--------|--------|");
+      words.forEach(function (w) {
+        lines.push("| " + [w.de, w.art || "—", w.ru, w.pos || "—", w.plural || "—", w.example || "", statusDot(w.status)]
+          .map(function (s) { return String(s).replace(/\|/g, "\\|"); }).join(" | ") + " |");
+        if (w.note) lines.push("| | | | | | *📝 " + w.note.replace(/\|/g, "\\|") + "* | |");
+      });
+      lines.push("");
+    });
+
+    download("vokabeln.md", lines.join("\n"), "text/markdown");
+  }
+
+  // ---------- Импорт ----------
+  function importJson() {
+    document.getElementById("fileInput").click();
+  }
+
+  function handleFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        if (!data.words || !Array.isArray(data.words)) throw new Error("Нет массива words");
+        if (!data.categories || !Array.isArray(data.categories)) data.categories = [];
+        pendingImport = data;
+        document.getElementById("confirmText").textContent =
+          "Файл содержит " + data.words.length + " слов(а) в " + data.categories.length +
+          " категории(ях). Что сделать?";
+        document.getElementById("confirmDialog").showModal();
+      } catch (e) {
+        alert("Не удалось прочитать JSON: " + e.message);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function mergeCategories(imported) {
+    imported.forEach(function (c) {
+      if (!state.categories.some(function (x) { return x.id === c.id; })) {
+        state.categories.push(c);
+      }
+    });
+  }
+
+  function doReplaceImport() {
+    if (!pendingImport) return;
+    state.categories = pendingImport.categories.length ? pendingImport.categories : state.categories;
+    state.words = pendingImport.words.map(function (w, i) {
+      if (!w.id) w.id = i + 1;
+      return w;
+    });
+    state.exportedAt = pendingImport.exportedAt || new Date().toISOString();
+    saveState();
+    closeImport();
+    renderCategories(); renderTable();
+    showBanner("Загружено заменой: " + state.words.length + " слов.", "ok");
+  }
+
+  function doMergeImport() {
+    if (!pendingImport) return;
+    mergeCategories(pendingImport.categories);
+    var existing = {};
+    state.words.forEach(function (w) { existing[w.de.toLowerCase() + "|" + w.ru.toLowerCase()] = true; });
+    var added = 0;
+    pendingImport.words.forEach(function (w) {
+      var key = (w.de || "").toLowerCase() + "|" + (w.ru || "").toLowerCase();
+      if (existing[key]) return;
+      w.id = nextId();
+      if (!w.cat) w.cat = "sonstiges";
+      state.words.push(w);
+      existing[key] = true;
+      added++;
+    });
+    state.exportedAt = new Date().toISOString();
+    saveState();
+    closeImport();
+    renderCategories(); renderTable();
+    showBanner("Добавлено слов: " + added + ". Всего: " + state.words.length + ".", "ok");
+  }
+
+  function closeImport() {
+    pendingImport = null;
+    document.getElementById("confirmDialog").close();
+  }
+
+  // ---------- Случайное слово ----------
+  function showRandom() {
+    if (!state.words.length) { alert("Словарь пуст."); return; }
+    var w = state.words[Math.floor(Math.random() * state.words.length)];
+    var html = '<p style="font-size:24px;margin:0 0 8px"><strong>' +
+      (w.art ? w.art + " " : "") + escapeHtml(w.de) + "</strong> — " + escapeHtml(w.ru) + "</p>";
+    if (w.plural) html += "<p>Мн. число: " + escapeHtml(w.plural) + "</p>";
+    if (w.example) html += "<p><em>" + escapeHtml(w.example) + "</em></p>";
+    if (w.note) html += '<p class="muted">📝 ' + escapeHtml(w.note) + "</p>";
+    html += "<p>Статус: " + statusDot(w.status) + " · Категория: " + escapeHtml(catName(w.cat)) + "</p>";
+    document.getElementById("randomContent").innerHTML = html;
+    document.getElementById("randomDialog").showModal();
+  }
+
+  // ---------- Слушатели ----------
+  document.getElementById("search").addEventListener("input", renderTable);
+  document.getElementById("statusFilter").addEventListener("change", renderTable);
+  document.getElementById("addBtn").addEventListener("click", function () { openDialog(null); });
+  document.getElementById("cancelDialog").addEventListener("click", function () {
+    document.getElementById("wordDialog").close();
+  });
+  document.getElementById("saveDialog").addEventListener("click", saveDialog);
+
+  document.getElementById("addCatBtn").addEventListener("click", function () { openCatDialog(null); });
+  document.getElementById("cancelCat").addEventListener("click", function () {
+    document.getElementById("catDialog").close();
+  });
+  document.getElementById("saveCat").addEventListener("click", saveCatDialog);
+  document.getElementById("c_name").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); saveCatDialog(); }
+  });
+
+  document.getElementById("cancelDeleteCat").addEventListener("click", function () {
+    deletingCatId = null;
+    document.getElementById("deleteCatDialog").close();
+  });
+  document.getElementById("confirmDeleteCat").addEventListener("click", confirmDeleteCat);
+
+  document.getElementById("exportJson").addEventListener("click", exportJson);
+  document.getElementById("exportJs").addEventListener("click", exportJs);
+  document.getElementById("exportMd").addEventListener("click", exportMd);
+  document.getElementById("importJson").addEventListener("click", importJson);
+  document.getElementById("fileInput").addEventListener("change", function (e) {
+    if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+    e.target.value = "";
+  });
+  document.getElementById("cancelImport").addEventListener("click", closeImport);
+  document.getElementById("replaceImport").addEventListener("click", doReplaceImport);
+  document.getElementById("mergeImport").addEventListener("click", doMergeImport);
+  document.getElementById("randomBtn").addEventListener("click", showRandom);
+  document.getElementById("closeRandom").addEventListener("click", function () {
+    document.getElementById("randomDialog").close();
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>
