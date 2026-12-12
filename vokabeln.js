@@ -38,6 +38,10 @@ window.VOKABELN_DATA = {
       "name": "💬 Фразы и выражения"
     },
     {
+      "id": "wetter", 
+      "name": "🌦️ Погода" 
+    },
+    {
       "id": "sonstiges",
       "name": "📝 Прочее"
     }
@@ -584,7 +588,13 @@ window.VOKABELN_DATA = {
       "status": "red"
     },
     { "id": 46, "de": "Es schneite. / Es hat geschneit.", "art": "", "ru": "Шёл снег.", "pos": "прочее", "plural": "", "example": "Es hat die ganze Nacht geschneit.", "note": "Es schneite — претерит (литературный стиль, повествование). Es hat geschneit — перфект (разговорный, особенно на юге Германии). Глагол schneien — безличный (только с es).", "cat": "phrasen", "status": "red" },
-    { "id": 47, "de": "Schnee", "art": "der", "ru": "снег", "pos": "сущ.", "plural": "— (без мн. ч.)", "example": "Der Schnee fällt in dichten weißen Flocken.", "note": "der Schnee — только единственное число (Singularwort) [citation:1][citation:7]. Также: Eischnee — взбитый белок (кулин.). Глагол: schneien (es schneit).", "cat": "sonstiges", "status": "red" },
-    { "id": 48, "de": "Schneefall", "art": "der", "ru": "снегопад", "pos": "сущ.", "plural": "die Schneefälle", "example": "Starker Schneefall hat den Verkehr behindert.", "note": "der Schneefall = выпадение снега как процесс/явление [citation:2][citation:11]. Мн. ч. Schneefälle — для отдельных случаев (wiederholte Schneefälle). Частые сочетания: starker Schneefall, andauernder Schneefall [citation:2].", "cat": "sonstiges", "status": "red" }    
+    { "id": 47, "de": "Schnee", "art": "der", "ru": "снег", "pos": "сущ.", "plural": "— (без мн. ч.)", "example": "Der Schnee fällt in dichten weißen Flocken.", "note": "der Schnee — только единственное число (Singularwort) [citation:1][citation:7]. Также: Eischnee — взбитый белок (кулин.). Глагол: schneien (es schneit).", "cat": "wetter", "status": "red" },
+    { "id": 48, "de": "Schneefall", "art": "der", "ru": "снегопад", "pos": "сущ.", "plural": "die Schneefälle", "example": "Starker Schneefall hat den Verkehr behindert.", "note": "der Schneefall = выпадение снега как процесс/явление [citation:2][citation:11]. Мн. ч. Schneefälle — для отдельных случаев (wiederholte Schneefälle). Частые сочетания: starker Schneefall, andauernder Schneefall [citation:2].", "cat": "wetter", "status": "red" },
+    { "id": 49, "de": "Wetter", "art": "das", "ru": "погода", "pos": "сущ.", "plural": "— (без мн. ч.)", "example": "Das Wetter ist heute schön.", "note": "Обычно без множественного числа. Частые сочетания: gutes/schlechtes Wetter, Wie ist das Wetter?", "cat": "wetter", "status": "red" },
+    { "id": 50, "de": "Regen", "art": "der", "ru": "дождь", "pos": "сущ.", "plural": "die Regen (редко)", "example": "Es gibt heute Regen.", "note": "Обычно единственное число. Глагол: regnen (es regnet).", "cat": "wetter", "status": "red" },
+    { "id": 51, "de": "Sonne", "art": "die", "ru": "солнце", "pos": "сущ.", "plural": "die Sonnen", "example": "Die Sonne scheint.", "note": "die Sonne scheint — солнце светит (устойчиво).", "cat": "wetter", "status": "red" },
+    { "id": 52, "de": "Wind", "art": "der", "ru": "ветер", "pos": "сущ.", "plural": "die Winde", "example": "Der Wind ist heute stark.", "note": "starker Wind — сильный ветер.", "cat": "wetter", "status": "red" },
+    { "id": 53, "de": "warm", "art": "", "ru": "тёплый", "pos": "прилаг.", "plural": "", "example": "Heute ist es warm.", "note": "О погоде: Es ist warm/kalt/heiß/kühl.", "cat": "wetter", "status": "red" },
+    { "id": 54, "de": "kalt", "art": "", "ru": "холодный", "pos": "прилаг.", "plural": "", "example": "Im Winter ist es kalt.", "note": "О погоде: Es ist kalt.", "cat": "wetter", "status": "red" }
   ]
 };
