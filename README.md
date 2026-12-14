@@ -6,9 +6,8 @@
 
 После настройки GitHub Pages словарь доступен по адресу:
 
-```
 [https://finitumus.github.io/vokabeln/](https://finitumus.github.io/vokabeln/)
-```
+
 ## 📂 Структура файлов
 
 | Файл | Назначение |
