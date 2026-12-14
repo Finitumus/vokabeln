@@ -7,7 +7,7 @@
 После настройки GitHub Pages словарь доступен по адресу:
 
 ```
-[[https://<твой-логин>.github.io/<имя-репозитория>/]](https://finitumus.github.io/vokabeln/)(https://finitumus.github.io/vokabeln/)
+[https://finitumus.github.io/vokabeln/](https://finitumus.github.io/vokabeln/)
 ```
 ## 📂 Структура файлов
 
